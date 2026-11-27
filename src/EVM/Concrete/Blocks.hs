@@ -94,9 +94,9 @@ runConcreteBlocks scratch (Just (Program bytes entries)) visit visitBlock vm ini
     fees = vm.block.schedule
     -- Contract lookup is invariant across the instructions in this run.
     jumpMap = (\contract -> contract.opIxMap) <$> currentContract vm
-    maxWordEnd = maybe maxBound id (wordOffset Expr.maxBytes)
+    maxWordEnd = maybe maxBound id (EVM.toWord64 Expr.maxBytes)
     jumpTarget w
-      | Just offset <- wordOffset w
+      | Just offset <- EVM.toWord64 w
       , offset < fromIntegral (BS.length bytes)
       , let pc = fromIntegral offset
       , BS.index bytes pc == 0x5b
@@ -123,7 +123,7 @@ runConcreteBlocks scratch (Just (Program bytes entries)) visit visitBlock vm ini
           wordAccess offset action = case frame.memory of
             EVM.ConcreteMemory mem
               | frame.symMemorySize == Nothing
-              , Just off <- wordOffset offset
+              , Just off <- EVM.toWord64 offset
               , off < EVM.memoryAccessLimit
               , off + 32 <= maxWordEnd
               , off + 32 <= fromIntegral (SM.length mem)
@@ -168,7 +168,7 @@ runConcreteBlocks scratch (Just (Program bytes entries)) visit visitBlock vm ini
               | gas >= fees.g_verylow -> do
                   -- Compare the full-width offset before narrowing it. Reading
                   -- at/past the end yields a zero word, even near 2^256.
-                  value <- case wordOffset off of
+                  value <- case EVM.toWord64 off of
                     Just n | n < fromIntegral (BS.length bytes') ->
                       if BS.length bytes' - fromIntegral n >= 32
                         then Lit <$> BSUnsafe.unsafeUseAsCString bytes'
@@ -201,12 +201,6 @@ runConcreteBlocks scratch (Just (Program bytes entries)) visit visitBlock vm ini
             _ -> finish
           _ -> finish
 runConcreteBlocks _ _ _ _ vm context = pure (vm, context)
-
--- Reject oversized offsets before narrowing them to a machine word.
-wordOffset :: EVM.W256 -> Maybe Word64
-wordOffset (EVM.W256 (Word256 (Word128 0 0) (Word128 0 lo))) = Just lo
-wordOffset _ = Nothing
-{-# INLINE wordOffset #-}
 
 -- hevm's words use four big-endian limbs. Typed loads require an aligned
 -- address. The byte-copy path also handles unaligned slices on strict targets.

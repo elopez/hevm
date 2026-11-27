@@ -1648,10 +1648,9 @@ memoryAccessLimit :: Word64
 memoryAccessLimit = 0x0fffffff
 
 toWord64 :: W256 -> Maybe Word64
-toWord64 n =
-  if n <= into (maxBound :: Word64)
-    then let (W256 (Word256 _ (Word128 _ n'))) = n in Just n'
-    else Nothing
+toWord64 (W256 (Word256 (Word128 0 0) (Word128 0 lo))) = Just lo
+toWord64 _ = Nothing
+{-# INLINE toWord64 #-}
 
 bssToBs :: ByteStringS -> ByteString
 bssToBs (ByteStringS bs) = bs
