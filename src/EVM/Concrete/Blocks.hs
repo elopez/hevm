@@ -17,7 +17,7 @@ import Data.Vector qualified as V
 import Data.Vector.Mutable qualified as MV
 import Data.Vector.Storable.Mutable qualified as SM
 import Data.Vector.Unboxed qualified as U
-import Data.Word (Word8, Word64)
+import Data.Word (Word8)
 import Foreign.Marshal.Alloc (allocaBytesAligned)
 import Foreign.Marshal.Utils (copyBytes)
 import Foreign.Ptr (Ptr, castPtr, plusPtr, ptrToIntPtr)
