@@ -1648,7 +1648,7 @@ memoryAccessLimit :: Word64
 memoryAccessLimit = 0x0fffffff
 
 toWord64 :: W256 -> Maybe Word64
-toWord64 (W256 (Word256 (Word128 0 0) (Word128 0 lo))) = Just lo
+toWord64 (W256 (Word256 (Word128 0 0) (Word128 0 lowLimb))) = Just lowLimb
 toWord64 _ = Nothing
 {-# INLINE toWord64 #-}
 
